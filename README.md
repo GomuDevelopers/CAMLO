@@ -10,11 +10,28 @@ The project centers on a Rust agent harness that coordinates local inference, re
 
 The primary target is a Linux or Windows computer with **8 GB of RAM and no dedicated GPU**. Core workflows should run offline once models, dependencies, and project toolchains are installed, with no paid API required. French and English are both target languages.
 
-The selected foundation is **Rust + Tokio**, with **llama.cpp** for inference, **GGUF** model artifacts, and **Q4_K_M** as the initial quantization target. Models remain interchangeable through an inference abstraction. Tree-sitter, Ripgrep, and SQLite FTS5 will support focused repository context; a policy engine will control tool execution.
+The selected foundation is **Rust + Tokio**, with **llama.cpp** for inference, **GGUF** model artifacts, and **Q4_0** for the first model baseline. Models remain interchangeable through an inference abstraction. Tree-sitter, Ripgrep, and SQLite FTS5 will support focused repository context; a policy engine will control tool execution.
 
 Read the [technical architecture](docs/architecture.md) for the system diagram, full technology stack, candidate models, hardware profiles, crate responsibilities, evaluation metrics, and development sequence.
 
 These are design commitments and evaluation targets. The runtime and agent components are not yet implemented in this repository.
+
+## First Model: Qwen3.5-0.8B
+
+CAMLO will start with **Qwen3.5-0.8B in GGUF Q4_0**, using **llama.cpp** and an initial **4,096-token context**. We chose this small baseline to make testing and experimentation accessible to as many developers as possible, especially those using modest computers or limited connectivity.
+
+- **Accessible downloads:** the Q4_0 artifact is approximately **563 MB**, reducing the initial download and storage burden.
+- **CPU-first experimentation:** target machines with **4–8 GB of RAM**, with 8 GB remaining the primary project target. A dedicated GPU is not required by the design; actual memory use and speed must be measured.
+- **Open development:** the upstream model is published under **Apache 2.0**, supporting community experimentation subject to its license terms.
+- **A shared baseline:** one small model makes it easier to reproduce experiments and measure what the Rust agent harness contributes.
+
+Official sources:
+
+- [Original model — Qwen](https://huggingface.co/Qwen/Qwen3.5-0.8B)
+- [GGUF conversion — ggml-org](https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF)
+- [Direct Q4_0 download — ggml-org](https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_0.gguf)
+
+See the [model guide](models/README.md) for specifications, selection reasons, download instructions, and checksum verification. The file size describes the weights, not total runtime RAM. Task reliability remains to be established through benchmarks.
 
 ## Why CAMLO?
 
@@ -57,7 +74,7 @@ git clone https://github.com/GomuDevelopers/CAMLO.git
 cd CAMLO
 ```
 
-Runtime requirements, model setup, and instructions for running agents will be documented alongside their implementations.
+You can prepare the selected weights using the [model guide](models/README.md#download-the-weights). Runtime installation and instructions for running CAMLO agents will be documented alongside their implementations.
 
 ## Development Roadmap
 

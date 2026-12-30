@@ -50,7 +50,7 @@ Rust forms the production core. Python is reserved primarily for experiments, tr
 | Primary inference engine | llama.cpp | Local quantized model inference |
 | Experimental backend | Candle | Native Rust inference research and optimization |
 | Initial model format | GGUF | Artifacts for the llama.cpp backend |
-| Initial quantization target | Q4_K_M | Starting point for quality and memory comparisons |
+| Initial quantization target | Q4_0 | Selected Qwen3.5-0.8B baseline; compare alternatives through benchmarks |
 | Compute backends | CPU; optional CUDA, Vulkan, Metal | Hardware-dependent acceleration |
 | Command-line interface | Clap | Arguments, subcommands, and configuration entry points |
 | Terminal interface | Ratatui | Interactive task and permission views |
@@ -128,7 +128,7 @@ Direct native integration through the C interface is a later option, justified b
 
 Each backend should expose its supported models and generation capabilities, accept bounded requests, stream output, and return structured usage and failure information. Record the model identity, artifact checksum, prompt template, runtime build, generation settings, context limit, and device placement.
 
-Model interchangeability does not imply identical capabilities. Tokenizers, templates, structured generation, quantization formats, and architecture support must be validated for each backend. GGUF and Q4_K_M are initial llama.cpp choices; they are not a guarantee that every candidate works unchanged in Candle.
+Model interchangeability does not imply identical capabilities. Tokenizers, templates, structured generation, quantization formats, and architecture support must be validated for each backend. GGUF and Q4_0 are initial llama.cpp choices; they are not a guarantee that every candidate works unchanged in Candle.
 
 ### Structured generation
 
@@ -138,17 +138,25 @@ These constraints help enforce output syntax. They do not establish that a tool 
 
 ## 5. Models and hardware profiles
 
-### Initial evaluation candidates
+### Selected first baseline
+
+Start with **Qwen3.5-0.8B**, using the **ggml-org GGUF Q4_0** artifact and an initial **4,096-token context**. This decision prioritizes community access: a small download, CPU-based experimentation, and a common baseline for evaluating the Rust harness on modest hardware.
+
+Target 4–8 GB machines for initial experiments, while retaining 8 GB as the primary system target. These are measurement targets, not verified RAM requirements. The upstream model's much larger native context does not define CAMLO's initial context budget.
+
+The [model guide](../models/README.md) records official sources, technical specifications, the rationale, available artifacts, and download and checksum instructions. **Q4_0 replaces the earlier Q4_K_M proposal for the first baseline.** Q4_K_M may be evaluated later with a separately identified artifact and measured quality and memory results.
+
+### Baseline and future comparison candidates
 
 | Model | Approximate parameters | Intended evaluation role |
 | --- | --- | --- |
-| [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) | 0.8B | Classification and simple tasks |
+| [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) | 0.8B | Selected first baseline for the local agent harness |
 | [Qwen2.5-Coder-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct) | 1.5B | Code generation and repair |
 | [Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) | 2B | Lightweight agent workflows |
 | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) | 4B | Broader agent workflows |
 | [Qwen2.5-Coder-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) | 7B | Comparison on larger machines |
 
-These are candidates, not selected winners or validated compatibility claims. Evaluate coding ability, French and English performance, tool-call reliability, runtime compatibility, and memory use independently. The initial engineering workflow is text-based; multimodal capabilities are outside the MVP.
+Qwen3.5-0.8B is the selected starting point; the larger models remain future comparison candidates. Selection does not establish task reliability or verified hardware compatibility. Evaluate coding ability, French and English performance, tool-call reliability, runtime compatibility, and memory use independently. The initial engineering workflow is text-based; multimodal capabilities are outside the MVP.
 
 Model cards describe upstream models, not necessarily the exact GGUF files CAMLO will use. Validate the chosen conversion, quantization, tokenizer, and prompt template with the pinned runtime before including an artifact in a supported profile.
 
@@ -162,8 +170,8 @@ Do not infer a license from a model family name. For example, the [Qwen3.5-2B](h
 
 | Profile | Total system RAM | Target model range | Position |
 | --- | --- | --- | --- |
-| CAMLO Micro | 4 GB | 0.5–0.8B | Exploratory profile for simple workloads |
-| CAMLO Lite | 8 GB | 1.5–2B | Primary development and evaluation target |
+| CAMLO Micro | 4 GB | 0.5–0.8B | Exploratory Qwen3.5-0.8B baseline on constrained machines |
+| CAMLO Lite | 8 GB | 0.8B initially; 1.5–2B later | Primary target, starting with Qwen3.5-0.8B |
 | CAMLO Standard | 16 GB | 3–4B | Broader task coverage |
 | CAMLO Pro | 32 GB | 7–14B | Larger-model experiments |
 
