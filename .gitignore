@@ -1,2 +1,6 @@
 # Keep downloaded model weights out of the source repository.
 *.gguf
+
+# Local Python automation caches.
+__pycache__/
+*.pyc

@@ -1,0 +1,35 @@
+name: Publish CAMLO MVP backlog
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - docs/specifications/mvp-v0.1.0-tickets.json
+      - scripts/publish_mvp_backlog.py
+      - .github/workflows/publish-mvp-backlog.yml
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: camlo-mvp-backlog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the reviewed backlog
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Test publication integrity and safe reruns
+        run: python3 -m unittest discover -s tests/automation -v
+      - name: Publish and verify issues and project membership
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CAMLO_PROJECTS_TOKEN: ${{ secrets.CAMLO_PROJECTS_TOKEN }}
+        run: python3 scripts/publish_mvp_backlog.py --publish --sync-project --report "$RUNNER_TEMP/camlo-mvp-report.json"

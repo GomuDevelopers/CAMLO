@@ -78,6 +78,8 @@ You can prepare the selected weights using the [model guide](models/README.md#do
 
 ## Development Roadmap
 
+The [v0.1.0 delivery backlog](docs/specifications/mvp-v0.1.0-backlog.md) defines 40 prioritized implementation tickets, their dependencies, acceptance criteria and required tests across the seven MVP delivery phases. P0 marks blocking foundations or safety gates; P1 covers essential capabilities; P2 covers required release polish. The technical roadmap below describes the broader project direction.
+
 | Phase | Focus |
 | --- | --- |
 | 01 | Hardware detection and model selection |

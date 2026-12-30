@@ -1,0 +1,1278 @@
+{
+  "version": "0.1.0",
+  "repository": "GomuDevelopers/CAMLO",
+  "project_owner": "GomuDevelopers",
+  "project_number": 1,
+  "tracker_title": "[v0.1.0][P0] CAMLO Code MVP delivery tracker",
+  "tracker_body": "## Objective\n\nDeliver CAMLO Code v0.1.0: a local, single-model development assistant built around a deterministic Rust harness and a native terminal UI.\n\n## Product boundary\n\n- Rust Edition 2024, Tokio, Ratatui and Crossterm; typed interfaces isolate the harness from presentation and llama.cpp.\n- Qwen3.5-0.8B GGUF Q4_0, 4,096-token initial context; CPU operation, Linux and Windows, 8 GB primary RAM target with exploratory 4 GB measurements.\n- Commands: `camlo`, `doctor`, `models list`, `models pull`, `chat`, `code`, `run \"task\"`, `bench`.\n- No required account, remote server, paid API, GPU, vector database, multi-agent orchestration or desktop application.\n- Cybersecurity specializations and additional models are outside v0.1.0.\n\n## Priority and scheduling\n\n**P0 — blocking foundation or safety gate.** P1 means an essential user-facing MVP capability. P2 means required release polish or supporting work scheduled after the core path; P2 does not mean optional for this release. Dependencies determine execution order. No ticket is marked complete without its acceptance evidence.\n\n## Delivery phases\n\n- [ ] Phase 1 — Foundation (MVP-01 through MVP-06)\n- [ ] Phase 2 — Inference (MVP-07 through MVP-12)\n- [ ] Phase 3 — Harness (MVP-13 through MVP-19)\n- [ ] Phase 4 — Code Agent (MVP-20 through MVP-28)\n- [ ] Phase 5 — Terminal UI (MVP-29 through MVP-32)\n- [ ] Phase 6 — Evaluation (MVP-33 through MVP-36)\n- [ ] Phase 7 — Release (MVP-37 through MVP-40)\n\n## Release acceptance\n\n- [ ] Every implementation ticket is linked here with priority and dependencies.\n- [ ] The normal CLI and TUI entry points work on Linux and Windows; no-subcommand launches the TUI.\n- [ ] A prepared machine performs the documented chat and code-repair demonstration offline using Qwen3.5-0.8B Q4_0 on CPU.\n- [ ] A code repair includes repository inspection, a deterministic diff, explicit approval, preserved user edits and independently executed validation.\n- [ ] Denial, stale approval, invalid model output, cancellation and budget exhaustion cause no unauthorized mutation or surviving child process.\n- [ ] Harness unit, integration and property tests run with a fake inference provider and no model download.\n- [ ] Real-model evaluation records exact revisions, task success, test results, action/patch accuracy, RAM, TTFT, tokens/s, latency and regressions, including failed attempts.\n- [ ] Linux and Windows isolation limitations are documented and enforced; unsupported mutation is refused rather than silently unsandboxed.\n- [ ] Rustfmt, Clippy, tests, cargo audit and cargo deny pass the agreed policy.\n- [ ] License decision, reviewed notices, installable binaries, checksums, offline preparation instructions and release notes are complete.\n- [ ] No claim of parity with larger hosted agents or of universal 4 GB compatibility is made without evidence.\n\n## Verification evidence\n\nAttach CI runs, deterministic end-to-end results, CPU evaluation reports, supported-platform limitations and release artifact links. Each child ticket defines its own required tests.\n\n## Project\n\nTarget board: https://github.com/orgs/GomuDevelopers/projects/1/views/1\n\nThis issue tracks delivery; it does not claim that the MVP is implemented.\n",
+  "tickets": [
+    {
+      "id": 1,
+      "phase": 1,
+      "priority": "P0",
+      "title": "Bootstrap the Rust 2024 workspace and dependency boundaries",
+      "why": "Every implementation component depends on a buildable workspace with enforceable module boundaries.",
+      "objective": "Provide the production workspace for CAMLO Code v0.1.0 without coupling the harness to the terminal or a specific inference engine.",
+      "requirements": [
+        "Create the eleven requested crates: core, protocol, harness, inference, context, tools, workspace, policy, storage, cli and tui, all prefixed camlo-.",
+        "Use Edition 2024, a documented compatible MSRV, workspace dependency versions and a committed Cargo.lock.",
+        "Define dependency direction: harness consumes typed interfaces; Ratatui and llama.cpp transport details stay in adapters.",
+        "Add the camlo binary and a contributor build entry point; do not claim unimplemented commands work."
+      ],
+      "acceptance": [
+        "A clean checkout builds on Linux and Windows using the documented toolchain.",
+        "The harness dependency graph contains neither Ratatui nor a concrete llama.cpp transport.",
+        "Workspace build and contributor commands are documented and reproducible."
+      ],
+      "tests": [
+        "Run cargo check --workspace and cargo test --workspace on Linux and Windows.",
+        "Inspect cargo tree for forbidden frontend/backend dependencies in camlo-harness.",
+        "Build a fresh checkout with Cargo.lock enforced; fail on an unsupported toolchain with an actionable message."
+      ],
+      "deps": [],
+      "deliverable": "Cargo workspace, lockfile, binary entry point and dependency-boundary documentation."
+    },
+    {
+      "id": 2,
+      "phase": 1,
+      "priority": "P0",
+      "title": "Define versioned typed commands, actions and inference contracts",
+      "why": "The parser, tools, harness, storage and frontends need one shared contract.",
+      "objective": "Define the typed boundary for user requests, model actions, tool results and application events.",
+      "requirements": [
+        "Define task/session/action identifiers, command and event envelopes, provider capabilities and tool results with Serde.",
+        "Specify read_file line-range and replace_text actions with strict fields, bounded strings and an explicit protocol version.",
+        "Represent answer/completion and validation outcomes without relying on ambiguous free-form text.",
+        "Document how unsupported versions, unknown actions, unknown fields and duplicate JSON keys are rejected."
+      ],
+      "acceptance": [
+        "Published JSON examples round-trip through the Rust types.",
+        "An unsupported action or protocol version cannot reach execution.",
+        "Presentation and provider adapters can consume the contracts without importing each other."
+      ],
+      "tests": [
+        "Unit-test round trips for every request, event and tool-result variant.",
+        "Reject malformed JSON, wrong types, duplicate keys, unknown fields and invalid version values.",
+        "Property-test arbitrary input for bounded parsing without panics; include Unicode and deeply nested inputs."
+      ],
+      "deps": [
+        1
+      ],
+      "deliverable": "camlo-protocol types, schemas, examples and compatibility policy."
+    },
+    {
+      "id": 3,
+      "phase": 1,
+      "priority": "P0",
+      "title": "Implement typed errors, TOML configuration and redacted observability",
+      "why": "Failures, limits and secure defaults must be consistent before runtime or tools are enabled.",
+      "objective": "Give all components explicit configuration and actionable errors without leaking secrets.",
+      "requirements": [
+        "Use thiserror and typed error categories; preserve diagnostic causes without unwrap in critical production paths.",
+        "Define validated TOML settings for workspace, local model, context, resource budgets and runtime; document precedence and defaults.",
+        "Add Tracing spans with task/session IDs and default redaction for credentials, prompts, source contents and environment secrets.",
+        "Keep log detail opt-in, bounded and compatible with journal privacy requirements."
+      ],
+      "acceptance": [
+        "Invalid configuration fails before starting a model or modifying a workspace.",
+        "Errors distinguish configuration, provider, policy, workspace, budget, cancellation and validation failures.",
+        "Normal logs contain useful state and timing information without fixture secrets."
+      ],
+      "tests": [
+        "Test missing config, malformed TOML, unknown settings, invalid limits and configuration precedence.",
+        "Inject typed failures at component boundaries and verify stable user-facing categories.",
+        "Use canary secrets in errors, headers and environment variables; assert absence from captured default logs."
+      ],
+      "deps": [
+        1,
+        2
+      ],
+      "deliverable": "Configuration schema, typed errors, logging setup and privacy defaults."
+    },
+    {
+      "id": 4,
+      "phase": 1,
+      "priority": "P1",
+      "title": "Define the complete CLI surface and stable exit behavior",
+      "why": "The command interface is required for every user workflow and for end-to-end verification.",
+      "objective": "Expose every requested MVP command through Clap with clear help and machine-readable outcomes.",
+      "requirements": [
+        "Define camlo with no subcommand, doctor, models list, models pull, chat, code, run \"task\" and bench.",
+        "Launch TUI by default only in a suitable terminal; report a useful non-TTY error and point to noninteractive commands.",
+        "Specify workspace/model/config flags, safe defaults, stdout/stderr separation and cancellation/budget exit codes.",
+        "Noninteractive mode must never wait for approval input; document refusal or an explicit scoped authorization policy."
+      ],
+      "acceptance": [
+        "Every command has accurate help and connects to its implemented service before release.",
+        "Invalid arguments fail before starting side effects.",
+        "Noninteractive commands produce stable exit status and optional structured output suitable for scripts."
+      ],
+      "tests": [
+        "Snapshot help, version, nested subcommands and malformed/contradictory arguments.",
+        "Test paths with spaces, Unicode, absent TTY and closed stdin on Linux and Windows.",
+        "Assert exit contracts for success, invalid config, denied action, cancellation, failed checks and budget exhaustion."
+      ],
+      "deps": [
+        1,
+        2,
+        3
+      ],
+      "deliverable": "Clap command definitions and CLI/exit-status specification."
+    },
+    {
+      "id": 5,
+      "phase": 1,
+      "priority": "P0",
+      "title": "Establish Linux and Windows CI with quality and dependency gates",
+      "why": "The MVP needs a dependable cross-platform check before implementation expands.",
+      "objective": "Make the normal development checks repeatable in CI without downloading a model.",
+      "requirements": [
+        "Add GitHub Actions for locked workspace build/tests on Linux and Windows, Rustfmt and Clippy.",
+        "Integrate cargo audit and cargo deny with an explicit reviewed policy and documented exception expiry.",
+        "Run fake-provider tests without model weights or paid APIs; separate model-based evaluations from ordinary PR checks.",
+        "Use least-privilege workflow permissions, pinned tool versions and bounded jobs; publish actionable failure output."
+      ],
+      "acceptance": [
+        "A small conforming change passes CI on both supported platforms.",
+        "Formatting, lint, failing tests and policy violations each fail the intended gate.",
+        "No default PR job downloads model weights or requires a GPU/account for inference."
+      ],
+      "tests": [
+        "Exercise the workflow on a real PR or branch and retain its run link.",
+        "Check deliberate formatting/lint/test failures in a disposable branch or workflow fixture.",
+        "Validate workflow YAML and cargo deny configuration; verify missing tools fail clearly rather than silently skipping checks."
+      ],
+      "deps": [
+        1,
+        2,
+        3
+      ],
+      "deliverable": "CI workflows, dependency policy and contributor check instructions."
+    },
+    {
+      "id": 6,
+      "phase": 1,
+      "priority": "P2",
+      "title": "Record the v0.1.0 specification and architecture decisions",
+      "why": "Contributors need one current design baseline before release documentation is finalized.",
+      "objective": "Align repository documentation with the supplied single-model, deterministic-harness MVP.",
+      "requirements": [
+        "Add docs/architecture, docs/specifications and docs/adr with an ADR template and decision index.",
+        "Record native TUI, Qwen3.5-0.8B Q4_0, local llama-server adapter, typed state machine and bounded actions.",
+        "Reconcile previous crate names and roadmaps with camlo-harness, camlo-workspace and camlo-storage.",
+        "Document exclusions: no desktop UI, multi-agent system, required remote API or cybersecurity specialization; open a maintainer decision for the project code license."
+      ],
+      "acceptance": [
+        "README, architecture and specification use the same command/crate/model vocabulary.",
+        "ADRs explain tradeoffs, consequences and which capabilities remain unimplemented.",
+        "Specification links every requested MVP capability to an implementation ticket and release evidence."
+      ],
+      "tests": [
+        "Check all relative documentation links and anchors.",
+        "Review the capability-to-ticket matrix for missing commands, critical components and safety requirements.",
+        "Verify examples and dependency diagrams against the workspace graph as implementation lands."
+      ],
+      "deps": [
+        1,
+        2,
+        4
+      ],
+      "deliverable": "Versioned MVP specification, ADRs and updated navigation."
+    },
+    {
+      "id": 7,
+      "phase": 2,
+      "priority": "P1",
+      "title": "Implement hardware discovery and camlo doctor",
+      "why": "Users must know whether their prepared machine can run the reference configuration.",
+      "objective": "Report resource availability and actionable dependency diagnostics on Linux and Windows.",
+      "requirements": [
+        "Detect total/available RAM, CPU capabilities and relevant runtime resources without making a GPU mandatory.",
+        "Check llama.cpp availability/version, Git, model path/checksum, writable state directories and isolation support.",
+        "Recommend the Qwen3.5-0.8B Q4_0 4,096-token baseline conservatively; never auto-download on detection.",
+        "Support readable and structured output with explicit warnings versus blocking errors."
+      ],
+      "acceptance": [
+        "doctor runs without model weights and reports missing dependencies without crashing.",
+        "Reports distinguish 8 GB primary target from exploratory 4 GB compatibility and from available memory.",
+        "Diagnostics work offline and do not present unmeasured RAM/speed as guarantees."
+      ],
+      "tests": [
+        "Unit-test captured hardware profiles for low memory, absent GPU, missing runtime and unsupported CPU capability.",
+        "Integration-test readable/JSON output on both platforms with missing and present fixture dependencies.",
+        "Simulate permission-denied paths and unavailable telemetry; keep diagnostics useful."
+      ],
+      "deps": [
+        3,
+        4
+      ],
+      "deliverable": "Hardware inspection service and functioning doctor command."
+    },
+    {
+      "id": 8,
+      "phase": 2,
+      "priority": "P1",
+      "title": "Implement verified, resumable model management",
+      "why": "A reproducible supported model must be available before real inference is tested.",
+      "objective": "Implement models list and models pull for the single reference GGUF artifact.",
+      "requirements": [
+        "Use reviewed model metadata with official sources, pinned artifact revision, expected size/checksum and Apache 2.0 notices.",
+        "Download Qwen3.5-0.8B Q4_0 explicitly, stream to a partial file, verify SHA-256 and atomically promote only complete valid files.",
+        "Support resume, cancellation, bounded retries, disk-space errors and existing valid models; keep weights outside Git.",
+        "models list works offline and distinguishes installed/verified/partial/corrupt state; no automatic paid-provider fallback."
+      ],
+      "acceptance": [
+        "A verified file can be reused offline without a fresh network request.",
+        "Corrupt/incomplete content is never listed as a usable installed model.",
+        "An interrupted pull can resume safely and reports progress without blocking the frontend."
+      ],
+      "tests": [
+        "Use a local HTTP fixture for valid bytes, Range resume, ignored Range, changed ETag/revision, redirects, 404 and truncated responses.",
+        "Test wrong checksum, insufficient space, cancellation, concurrent pulls and an existing valid file.",
+        "Verify no credential logging, no path traversal through metadata and no real model download in unit tests."
+      ],
+      "deps": [
+        3,
+        4,
+        7
+      ],
+      "deliverable": "Model registry, safe downloader and working model-management commands."
+    },
+    {
+      "id": 9,
+      "phase": 2,
+      "priority": "P0",
+      "title": "Implement the inference abstraction and deterministic fake provider",
+      "why": "The harness must be testable before a real model or llama.cpp is installed.",
+      "objective": "Provide an injectable inference API with deterministic streaming, usage, errors and cancellation.",
+      "requirements": [
+        "Define async provider lifecycle/generation operations and capability reporting through protocol contracts.",
+        "Stream typed deltas, completion reasons, token usage and failures with bounded buffers.",
+        "Implement a fake provider scripted with responses, malformed actions, delays, disconnects and failures.",
+        "Keep fake-provider tests independent of network, model files, terminal UI and concrete llama.cpp code."
+      ],
+      "acceptance": [
+        "The same harness API accepts fake and local provider adapters.",
+        "Tests can reproduce arbitrary action sequences and provider failure timing.",
+        "Cancelling a fake generation terminates its stream and releases pending resources."
+      ],
+      "tests": [
+        "Test successful streams, empty responses, partial frames, provider failure and cancellation before/during/after streaming.",
+        "Run concurrent fake sessions and verify isolation, ordering and bounded backpressure.",
+        "Assert all fake-provider test suites pass with network disabled and no model installed."
+      ],
+      "deps": [
+        2,
+        3
+      ],
+      "deliverable": "Provider interface, fake provider and reusable conformance tests."
+    },
+    {
+      "id": 10,
+      "phase": 2,
+      "priority": "P0",
+      "title": "Supervise the local llama.cpp runtime",
+      "why": "Runtime lifecycle must be reliable before interactive or unattended agent tasks are possible.",
+      "objective": "Start and supervise a pinned llama-server process without coupling the harness to it.",
+      "requirements": [
+        "Implement the local provider adapter using Tokio and Reqwest with an explicit compatible runtime revision.",
+        "Use the verified model, CPU baseline, 4,096-token context, bounded concurrency and loopback-only binding.",
+        "Manage startup/readiness deadlines, stderr limits, port conflicts, exits, cleanup and restart ownership.",
+        "Restrict local endpoint access as supported; no remote or paid inference fallback on startup failure."
+      ],
+      "acceptance": [
+        "A service starts only after model/config validation and becomes usable only after readiness.",
+        "Failed startup and child exit leave no orphan process or misleading healthy state.",
+        "Normal shutdown cleans up owned processes and does not terminate unrelated local servers."
+      ],
+      "tests": [
+        "Use a fake server executable for delayed readiness, crash, bad model, occupied port and noisy stderr.",
+        "Test cancellation during startup, normal shutdown and repeated start/stop on Linux and Windows.",
+        "Assert external binding is rejected by default and harness code depends only on provider interfaces."
+      ],
+      "deps": [
+        7,
+        8,
+        9
+      ],
+      "deliverable": "llama.cpp adapter and supervised process lifecycle."
+    },
+    {
+      "id": 11,
+      "phase": 2,
+      "priority": "P0",
+      "title": "Implement streaming inference cancellation and resource limits",
+      "why": "Immediate stop and bounded resource use are core safety and UX requirements.",
+      "objective": "Make local generation interruptible and keep streaming independent of frontend speed.",
+      "requirements": [
+        "Propagate CancellationToken from UI/CLI through HTTP reads and owned provider work.",
+        "Parse streamed events incrementally with response-size, idle, wall-time and context/output limits.",
+        "Apply bounded channels/backpressure and preserve output ordering without long UI thread blocking.",
+        "Define a measurable stop-latency target in the spec, terminate owned generation/process work when needed and report distinct completion causes."
+      ],
+      "acceptance": [
+        "Stop works during connection, first-token wait and active streaming without unbounded shutdown.",
+        "A slow consumer cannot cause unbounded memory growth.",
+        "Context admission reserves output tokens within the 4,096-token total budget using the selected tokenizer/template."
+      ],
+      "tests": [
+        "Test malformed/truncated stream frames, UTF-8 split across frames, stalls and oversized payloads.",
+        "Use paused Tokio time for deadlines and fake streams for backpressure and cancellation races.",
+        "Measure cancellation latency in integration tests and assert no surviving owned task/process."
+      ],
+      "deps": [
+        9,
+        10
+      ],
+      "deliverable": "Streaming adapter, cancellation contract and generation limit enforcement."
+    },
+    {
+      "id": 12,
+      "phase": 2,
+      "priority": "P1",
+      "title": "Validate the real reference model on CPU",
+      "why": "The selected artifact/runtime pair must be demonstrated before model-dependent product claims.",
+      "objective": "Establish a repeatable CPU smoke test for Qwen3.5-0.8B Q4_0.",
+      "requirements": [
+        "Record artifact checksum/revision, runtime revision, prompt template, context, threads and platform.",
+        "Run short English/French prompts plus schema-constrained example actions through the provider.",
+        "Prepare dependencies once, then repeat inference with network unavailable and no GPU requirement.",
+        "Keep this opt-in model suite outside ordinary PR unit tests; report initial RAM, TTFT and throughput without inventing pass claims."
+      ],
+      "acceptance": [
+        "Documented prepared Linux and Windows environments run the pinned baseline through the provider.",
+        "The test verifies actual model identity and bounded context, rather than only mocking HTTP.",
+        "Unsupported runtime/model combinations fail clearly; smoke results include limitations."
+      ],
+      "tests": [
+        "Run the real CPU smoke suite on each supported platform and retain logs/configuration.",
+        "Exercise one successful completion, one cancellation and one structured action parsed by the shared contract.",
+        "Repeat offline after preparation and verify that no network fallback is attempted."
+      ],
+      "deps": [
+        8,
+        10,
+        11
+      ],
+      "deliverable": "Opt-in real-model smoke runner and reproducible evidence."
+    },
+    {
+      "id": 13,
+      "phase": 3,
+      "priority": "P0",
+      "title": "Implement the deterministic task state machine",
+      "why": "All execution and recovery decisions need explicit legal transitions before tools can run.",
+      "objective": "Replace an implicit agent loop with an independently testable state machine.",
+      "requirements": [
+        "Model Idle, Analyzing, BuildingContext, Inferring, Parsing, AwaitingApproval, Executing, Validating, Recovering and terminal states.",
+        "Define legal transitions/events and explicit Completed, Cancelled, Failed and BudgetExhausted outcomes.",
+        "Allow every active state to reach each applicable terminal outcome; reject late events after termination.",
+        "Produce transition records through the journal interface without depending on a concrete storage implementation."
+      ],
+      "acceptance": [
+        "Each transition has explicit preconditions and effects, including permission denial and retry exhaustion.",
+        "An invalid transition causes a typed error and cannot dispatch a tool.",
+        "Completion requires acceptance evidence rather than the model simply claiming success."
+      ],
+      "tests": [
+        "Table-test every legal and illegal state/event pair.",
+        "Property-test event sequences for terminal-state stability, absence of unauthorized execution and bounded progress.",
+        "Test cancellation/failure/budget exhaustion from every active state, including approval waits."
+      ],
+      "deps": [
+        2,
+        3,
+        9
+      ],
+      "deliverable": "Task state machine, transition specification and exhaustive transition tests."
+    },
+    {
+      "id": 14,
+      "phase": 3,
+      "priority": "P0",
+      "title": "Parse and semantically validate constrained model actions",
+      "why": "Model output must never become an executable instruction without deterministic validation.",
+      "objective": "Translate bounded model output into typed, validated actions.",
+      "requirements": [
+        "Request short structured actions using a verified supported JSON Schema/GBNF subset.",
+        "Validate action type, argument types, field/length limits and semantic line-range/text constraints.",
+        "Reject unsupported shell commands, unknown keys, multiple ambiguous actions and duplicate keys.",
+        "Return bounded diagnostic feedback for recovery; syntax validity never grants permission."
+      ],
+      "acceptance": [
+        "Valid read_file and replace_text examples become typed actions.",
+        "Malformed or semantically invalid actions never reach the dispatcher.",
+        "Parser behavior is consistent for fake and real providers and errors are safe to display."
+      ],
+      "tests": [
+        "Test prose mixed with JSON, missing fields, duplicate keys, oversized old/new text and invalid line ranges.",
+        "Property-test arbitrary and deeply nested inputs for bounded execution without panics.",
+        "Verify constrained generation is still checked by the Rust parser, including unsupported schema features."
+      ],
+      "deps": [
+        2,
+        9,
+        13
+      ],
+      "deliverable": "Action parser, schema constraints and rejection diagnostics."
+    },
+    {
+      "id": 15,
+      "phase": 3,
+      "priority": "P0",
+      "title": "Implement the tool registry and authorized action dispatcher",
+      "why": "One controlled execution path is needed to prevent policy bypass.",
+      "objective": "Register supported tools and route validated actions only after authorization and budget reservation.",
+      "requirements": [
+        "Declare tool schemas, capabilities, read/mutation/exec classification and result types.",
+        "Dispatch typed actions through policy and budget interfaces; do not expose an unrestricted model-generated shell tool.",
+        "Attach action IDs, deadlines and cancellation tokens, recording start/result/failure events.",
+        "Prevent duplicate execution of replayed action IDs and clearly distinguish retry-safe from non-idempotent tools."
+      ],
+      "acceptance": [
+        "Every tool, including compiler/test validation, passes the same authorization boundary.",
+        "Unregistered or denied actions produce a typed outcome with zero tool side effects.",
+        "Concurrent or repeated dispatch cannot silently apply the same mutation twice."
+      ],
+      "tests": [
+        "Use instrumented fake tools to prove policy-before-execution and budget-before-side-effect ordering.",
+        "Test unknown tools, denial, timeout, duplicate IDs, cancellation and tool exceptions.",
+        "Assert journaled results match actual execution and preserve action/session ordering."
+      ],
+      "deps": [
+        13,
+        14,
+        16,
+        17
+      ],
+      "deliverable": "Tool registry, dispatcher and dispatch safety tests."
+    },
+    {
+      "id": 16,
+      "phase": 3,
+      "priority": "P0",
+      "title": "Enforce token, time, operation and resource budgets",
+      "why": "A small model must not drive unbounded retries, generation or tool execution.",
+      "objective": "Apply deterministic per-task limits across the entire harness lifecycle.",
+      "requirements": [
+        "Track total context/output tokens, inference/tool calls, retry counts, wall time and tool output size.",
+        "Use monotonic time and cancellation-aware deadlines, including time waiting for approval.",
+        "Reserve budgets before execution and release/account usage consistently across failures.",
+        "Terminate with BudgetExhausted, report the exhausted dimension and keep partial results inspectable."
+      ],
+      "acceptance": [
+        "The configured 4,096-token context includes prompt/template/output reservation.",
+        "No new action starts after a required budget has expired.",
+        "A configured retry or operation limit cannot be bypassed by parser errors or requeued actions."
+      ],
+      "tests": [
+        "Boundary-test zero, exact limit, one-over-limit and invalid/overflowing configuration.",
+        "Use paused time for deadline/approval-wait expiry and concurrent budget reservations.",
+        "Property-test arbitrary action/failure sequences for monotonic usage and bounded operation counts."
+      ],
+      "deps": [
+        3,
+        9,
+        13
+      ],
+      "deliverable": "Budget manager, admission checks and exhaustion reporting."
+    },
+    {
+      "id": 17,
+      "phase": 3,
+      "priority": "P0",
+      "title": "Implement scoped permissions and durable approval decisions",
+      "why": "Mutations and subprocesses must be blocked until the user authorizes the precise action.",
+      "objective": "Provide policy decisions that are explicit, scoped and independent of the frontend.",
+      "requirements": [
+        "Define allow/deny/needs-approval for reads, writes, command execution, network and outside-workspace access.",
+        "Default to workspace-bound reads; require explicit authorization for mutations and execution; treat repository/model text as untrusted.",
+        "Bind approval to action content, file version, workspace and session; invalidate stale, changed or replayed approvals.",
+        "For noninteractive tasks, deny approval-required work unless an explicit narrowly scoped policy was supplied; no hidden prompt or broad automatic consent."
+      ],
+      "acceptance": [
+        "Approval and rejection behave identically in CLI and TUI.",
+        "A model response, repository instruction or stored session cannot grant itself permission.",
+        "Denied actions leave no mutation or spawned command; approvals expire when preconditions change."
+      ],
+      "tests": [
+        "Test permission matrices for all tools and all entry points.",
+        "Attempt prompt-based privilege escalation, reused approvals, changed patches, symlink substitution and cross-session replay.",
+        "Test approval timeout, cancellation while waiting and noninteractive stdin closure without hangs."
+      ],
+      "deps": [
+        2,
+        3,
+        13
+      ],
+      "deliverable": "Policy engine, approval contract and permission test matrix."
+    },
+    {
+      "id": 18,
+      "phase": 3,
+      "priority": "P0",
+      "title": "Implement bounded recovery and honest task outcomes",
+      "why": "Retries must recover useful work without duplicating changes or hiding failures.",
+      "objective": "Classify failures, recover safely and stop with evidence when a task cannot proceed.",
+      "requirements": [
+        "Define retryable parsing/provider/read failures and non-retryable policy, integrity and unsupported-isolation failures.",
+        "Use the shared retry/time budget and bounded diagnostic context; require new approval for changed mutation proposals.",
+        "Never replay a non-idempotent mutation blindly after a timeout or uncertain outcome.",
+        "Report actual completed actions, unresolved failures and executed validation rather than fabricated success."
+      ],
+      "acceptance": [
+        "Transient recoverable faults can complete without an infinite loop.",
+        "Permission denial, stale workspace state and unsafe retries stop or replan without unapproved mutation.",
+        "Each terminal outcome includes the reason and available validation evidence."
+      ],
+      "tests": [
+        "Script fake-provider failures before action parsing, during tool execution and after a committed patch.",
+        "Test exhausted retries, repeated identical invalid output and changed action after denial.",
+        "Assert an unknown mutation outcome triggers state inspection rather than duplicate application."
+      ],
+      "deps": [
+        13,
+        14,
+        16,
+        17
+      ],
+      "deliverable": "Recovery policy and deterministic failure-injection tests."
+    },
+    {
+      "id": 19,
+      "phase": 3,
+      "priority": "P1",
+      "title": "Persist sessions and an ordered SQLite event journal",
+      "why": "Sessions need auditable transitions and recoverable state across interruption.",
+      "objective": "Store task state, decisions and bounded outcomes without compromising privacy.",
+      "requirements": [
+        "Use SQLite transactions, schema versions/migrations and unique ordered event IDs per task.",
+        "Persist every transition and permission/tool/validation/budget outcome with redacted payloads and configured retention.",
+        "Define crash recovery and resume checks against current workspace/model/config state; do not restore old approvals as fresh authorization.",
+        "Keep storage off the UI thread and handle locked, full, read-only or corrupt databases explicitly."
+      ],
+      "acceptance": [
+        "A recorded task can be inspected after restart with its final outcome and sequence intact.",
+        "Resume refuses stale assumptions or requests fresh context/approval when required.",
+        "Storage failure cannot lead to an unjournaled unsafe mutation or a misleading success report."
+      ],
+      "tests": [
+        "Test migrations, transaction rollback, abrupt interruption, duplicate event delivery and concurrent sessions.",
+        "Test locked/read-only/corrupt/full storage through fault injection.",
+        "Search persisted default records for canary secrets; verify stale state invalidates resume."
+      ],
+      "deps": [
+        3,
+        13,
+        17,
+        18
+      ],
+      "deliverable": "camlo-storage session/journal implementation and migration/recovery tests."
+    },
+    {
+      "id": 20,
+      "phase": 4,
+      "priority": "P0",
+      "title": "Implement workspace discovery and protected file reads",
+      "why": "All context retrieval and mutation must respect a real workspace boundary.",
+      "objective": "Read repositories safely while preserving the developer's existing work.",
+      "requirements": [
+        "Discover root, Git status and preexisting tracked/untracked changes without changing the checkout.",
+        "Implement bounded read_file with line ranges, file versions and canonical workspace-relative paths.",
+        "Reject unauthorized escapes, symlink/reparse-point escapes, device files and unsupported binary or oversized content.",
+        "Handle ignored files, exclusions, Unicode/space paths and platform case behavior; no automatic stash/reset/clean."
+      ],
+      "acceptance": [
+        "Approved repository files are readable with source ranges and version evidence.",
+        "Outside-workspace access is denied by default even through links or path tricks.",
+        "Inspection preserves tracked edits, untracked files, branch and index byte-for-byte."
+      ],
+      "tests": [
+        "Use temporary repositories with staged/unstaged/untracked changes on Linux and Windows.",
+        "Test traversal, absolute/UNC paths, case aliases, links/reparse points, missing files and line boundaries.",
+        "Test files changing between discovery and read, huge files and permission failures."
+      ],
+      "deps": [
+        3,
+        17
+      ],
+      "deliverable": "Workspace manager, protected reads and integrity fixtures."
+    },
+    {
+      "id": 21,
+      "phase": 4,
+      "priority": "P1",
+      "title": "Build bounded repository search and syntax-aware context",
+      "why": "The 4K context budget requires relevant snippets instead of whole-repository prompts.",
+      "objective": "Select useful source context through Ripgrep and Tree-sitter.",
+      "requirements": [
+        "Search with explicit result/file/time limits and workspace/ignore policy; avoid shell interpolation.",
+        "Parse initial documented languages with versioned Tree-sitter grammars and extract named structures with source ranges.",
+        "Rank and deduplicate snippets, reserve prompt/output tokens and expose truncation/provenance.",
+        "Degrade to bounded text search when parsing is unsupported or source is incomplete."
+      ],
+      "acceptance": [
+        "Fixed fixtures return the expected relevant function without loading the whole repository into the prompt.",
+        "Assembled context remains within the admitted model budget.",
+        "Ignored/excluded files and stale snippets cannot be silently injected."
+      ],
+      "tests": [
+        "Test relevant/irrelevant files, repeated symbols, malformed syntax and unsupported languages.",
+        "Test Unicode, generated/vendor exclusions, huge search output and hostile path/query characters.",
+        "Measure context size with the actual tokenizer/template and verify deterministic truncation on fixtures."
+      ],
+      "deps": [
+        9,
+        16,
+        20
+      ],
+      "deliverable": "Ripgrep/Tree-sitter context pipeline and relevance fixtures."
+    },
+    {
+      "id": 22,
+      "phase": 4,
+      "priority": "P1",
+      "title": "Implement incremental SQLite FTS5 repository indexing",
+      "why": "Repository context needs reusable text retrieval with explicit freshness.",
+      "objective": "Index code locally without a mandatory vector service.",
+      "requirements": [
+        "Store workspace-scoped FTS5 content, file identity/version and indexing metadata.",
+        "Refresh created/changed/deleted/renamed files under ignore, size and policy limits.",
+        "Bound indexing time/memory and allow cancellation; never block terminal rendering.",
+        "Return source ranges or locatable snippets only after freshness validation; exclude configured secrets."
+      ],
+      "acceptance": [
+        "Search reflects file changes and deletions after refresh.",
+        "Index from one workspace cannot leak into another.",
+        "Cancelled/failed indexing leaves a recoverable consistent database and useful status."
+      ],
+      "tests": [
+        "Test initial/incremental indexing, rename/delete, stale hits and concurrent readers.",
+        "Test unsupported FTS5, migration failure, busy DB, corrupt index and rebuild.",
+        "Measure a reproducible fixture index against configured limits; verify ignores and secret exclusions."
+      ],
+      "deps": [
+        19,
+        20,
+        21
+      ],
+      "deliverable": "Incremental FTS5 index and freshness/rebuild tests."
+    },
+    {
+      "id": 23,
+      "phase": 4,
+      "priority": "P2",
+      "title": "Add optional LSP code intelligence with safe fallback",
+      "why": "Semantic information improves code tasks but must not become a hidden installation requirement.",
+      "objective": "Augment context with definitions, references and diagnostics when a local language server is explicitly configured.",
+      "requirements": [
+        "Implement a typed LSP client for one documented initial language/server with lifecycle and request deadlines.",
+        "Start language servers under execution policy and cancellation; no unsolicited download or network access.",
+        "Map symbols/diagnostics to workspace files and reject out-of-bound references.",
+        "Fall back to Tree-sitter/Ripgrep when no server is installed or a server fails."
+      ],
+      "acceptance": [
+        "A prepared supported-language fixture provides a definition/reference/diagnostic through LSP.",
+        "Core context and agent workflows still operate with no LSP server.",
+        "Shutdown/cancellation leaves no owned language-server process."
+      ],
+      "tests": [
+        "Use a mock LSP server for initialization, partial messages, out-of-order replies, timeouts and crashes.",
+        "Test external file URIs, invalid UTF-16/UTF-8 position mapping and unsupported capabilities.",
+        "Run an opt-in local-server integration test and a no-server offline fallback test."
+      ],
+      "deps": [
+        17,
+        20,
+        21,
+        25
+      ],
+      "deliverable": "Optional LSP adapter with policy and fallback documentation."
+    },
+    {
+      "id": 24,
+      "phase": 4,
+      "priority": "P0",
+      "title": "Generate reviewable diffs and apply atomic version-checked replacements",
+      "why": "The core Code workflow must never silently overwrite existing developer changes.",
+      "objective": "Turn replace_text into a deterministic, approved and conflict-aware file transaction.",
+      "requirements": [
+        "Require existing file, exact prior version/hash and exactly one old_text occurrence before preparing/applying a replacement.",
+        "Compute the diff in Rust, preserve supported encoding/newlines/permissions and show exact changes before approval.",
+        "Bind approval to the specific proposal/version; recheck integrity atomically as far as platform primitives allow.",
+        "Write via safe replacement with rollback/error handling; explicitly define single-file transaction limits and refuse unsupported atomicity."
+      ],
+      "acceptance": [
+        "An approved unique replacement produces exactly the reviewed diff and preserves unrelated edits.",
+        "Zero/multiple matches, concurrent file edits, changed symlink targets or rejected approval produce no mutation.",
+        "Cancellation/failure has a documented before/after commit boundary and never leaves a truncated file."
+      ],
+      "tests": [
+        "Test unique/absent/duplicate blocks, empty blocks, Unicode, CRLF/LF and existing user changes.",
+        "Inject write/rename/permission failures and cancellation before/during/after commit.",
+        "Race file/version/link changes against approval/application on both platforms; assert safe refusal and intact originals."
+      ],
+      "deps": [
+        14,
+        17,
+        20
+      ],
+      "deliverable": "Deterministic diff/patch transaction service and fault/race tests."
+    },
+    {
+      "id": 25,
+      "phase": 4,
+      "priority": "P0",
+      "title": "Enforce Linux and Windows subprocess isolation",
+      "why": "No executable tool or repository test may run before enforceable containment exists.",
+      "objective": "Provide a real platform execution boundary rather than equating user approval with sandboxing.",
+      "requirements": [
+        "Select and document an ADR-backed Linux and Windows isolation mechanism, threat model and capability matrix.",
+        "Enforce authorized filesystem scope, network policy, environment filtering and process/resource limits.",
+        "Gate all owned subprocesses through the isolation adapter, including Git hooks, tests, compiler tools and language servers where applicable.",
+        "When a required boundary is unsupported, refuse execution or offer a separately explicit isolated workflow; never silently run unsandboxed."
+      ],
+      "acceptance": [
+        "Supported platforms pass escape and policy tests using real OS mechanisms.",
+        "A denied outside write/network request cannot succeed through a child or grandchild process.",
+        "Cancellation terminates the owned process tree; unsupported isolation is visible to doctor and blocks affected tools."
+      ],
+      "tests": [
+        "Use hostile fixtures attempting parent/absolute/link escape, inherited-secret access, network egress and background descendants.",
+        "Test Linux and Windows path, link/reparse point and process-tree differences.",
+        "Test resource exhaustion, timeout, unsupported platform capabilities and cleanup without damaging unrelated processes."
+      ],
+      "deps": [
+        3,
+        17,
+        20
+      ],
+      "deliverable": "Platform isolation adapters, threat model, capability matrix and real sandbox tests."
+    },
+    {
+      "id": 26,
+      "phase": 4,
+      "priority": "P0",
+      "title": "Run controlled Git, compiler, test and linter validation",
+      "why": "An applied patch needs independent evidence, and validation commands are themselves executable code.",
+      "objective": "Execute approved project checks safely and distinguish failures from checks that never ran.",
+      "requirements": [
+        "Declare supported Git/read/check operations and exact executable/argument/cwd/env handling without model-generated shell interpolation.",
+        "Run all compiler/test/linter commands through policy, sandbox, budgets and cancellation; disable unintended Git hooks/config effects.",
+        "Capture bounded stdout/stderr, exit code, duration and truncated-output status with redaction.",
+        "Record baseline check outcomes and post-patch results; never auto-reset or erase developer work on validation failure."
+      ],
+      "acceptance": [
+        "Known validation fixtures yield success, failure, timeout and not-executed outcomes accurately.",
+        "A failing validation never becomes a completed successful task without the configured acceptance criteria.",
+        "Denied execution, network and external filesystem access remain denied inside validation."
+      ],
+      "tests": [
+        "Test commands with spaces/Unicode, nonzero exits, missing executables, huge output and stuck descendants.",
+        "Compare passing pre-change checks with failing post-change regressions on fixed repositories.",
+        "Verify Git inspection has no checkout/index side effects and repository hooks/config cannot bypass sandbox/policy."
+      ],
+      "deps": [
+        15,
+        16,
+        20,
+        25
+      ],
+      "deliverable": "Controlled execution/validation engine and reproducible project fixtures."
+    },
+    {
+      "id": 27,
+      "phase": 4,
+      "priority": "P1",
+      "title": "Deliver the CAMLO Code workflow and noninteractive task runner",
+      "why": "This is the first complete product journey promised by the MVP.",
+      "objective": "Connect context, inference, actions, approvals, patching and validation through camlo code and camlo run.",
+      "requirements": [
+        "Inspect instructions and repository state, establish completion criteria, retrieve context and execute the deterministic task lifecycle.",
+        "Support review/apply/reject for generated replacements, bounded correction after failed checks and evidence-based final reports.",
+        "Use the same application services for interactive code and noninteractive run; default run must not wait for approval.",
+        "Preserve staged/unstaged/untracked changes and prohibit any mutation or execution bypass."
+      ],
+      "acceptance": [
+        "A fixed repair scenario completes from the normal entry point with reviewed diff, explicit authorization and executed checks.",
+        "Rejection, stale files, invalid actions and exhausted budgets stop safely and explain what remains unresolved.",
+        "Noninteractive tasks exit predictably with structured outcomes and no hidden prompt."
+      ],
+      "tests": [
+        "End-to-end fake-provider scenarios: inspect, propose, approve, apply, validate, repair and complete.",
+        "Test denial, unexpected repository changes, no matching text, parser recovery, provider loss and cancellation in each stage.",
+        "Run at least one separately documented real-model CPU repair demonstration without treating its result as a general success-rate claim."
+      ],
+      "deps": [
+        11,
+        13,
+        15,
+        16,
+        17,
+        18,
+        19,
+        21,
+        22,
+        24,
+        25,
+        26
+      ],
+      "deliverable": "Working camlo code/run services, end-to-end fixtures and task report format."
+    },
+    {
+      "id": 28,
+      "phase": 4,
+      "priority": "P1",
+      "title": "Deliver bilingual local chat and code explanations",
+      "why": "Users need a complete read-only interaction mode alongside the Code agent.",
+      "objective": "Implement camlo chat and read-only explanations in French and English.",
+      "requirements": [
+        "Stream responses using bounded relevant repository context and session history.",
+        "Keep chat read-only; requests to edit/run commands must explicitly enter the controlled Code workflow.",
+        "Expose context truncation, provider errors and cancellation honestly; no cloud fallback.",
+        "Support French/English input and source attribution without claiming perfect language quality."
+      ],
+      "acceptance": [
+        "Chat works through the normal CLI entry point with the local provider and fake provider.",
+        "Explanations can reference retrieved files/ranges within the allowed workspace.",
+        "A chat prompt asking to modify files has no side effects."
+      ],
+      "tests": [
+        "Test scripted French/English conversations, Unicode input, long histories and truncated context.",
+        "Test no-model, disconnected provider, malformed stream, cancellation and closed stdin.",
+        "Assert file hashes/Git state remain unchanged after read-only chat sessions."
+      ],
+      "deps": [
+        4,
+        11,
+        19,
+        21
+      ],
+      "deliverable": "Read-only chat service and bilingual explanation scenarios."
+    },
+    {
+      "id": 29,
+      "phase": 5,
+      "priority": "P1",
+      "title": "Build the asynchronous Ratatui/Crossterm application shell",
+      "why": "The default camlo entry point needs a reliable native terminal lifecycle.",
+      "objective": "Implement the presentation/application separation and a responsive event-driven TUI.",
+      "requirements": [
+        "Use Ratatui and Crossterm with independent terminal-input, application-event and render handling.",
+        "Use bounded event queues, background I/O and CancellationToken; no model/storage/process work on the render thread.",
+        "Restore raw mode, cursor and alternate screen on normal exit, errors, panic handling and supported signals.",
+        "Launch from camlo with no subcommand; distinguish unsupported/non-TTY environments and handle terminal resize."
+      ],
+      "acceptance": [
+        "The TUI remains responsive while the provider or storage is slow.",
+        "Terminal state is restored after all supported exit paths.",
+        "Frontend state derives from typed application events and does not import concrete inference transport."
+      ],
+      "tests": [
+        "Use Ratatui TestBackend snapshots for empty, loading, error and resized screens.",
+        "Use pseudo-terminal/integration tests for startup, exit, Ctrl-C and terminal restoration.",
+        "Saturate event queues with fake streams and measure render/input responsiveness against a documented target."
+      ],
+      "deps": [
+        4,
+        9,
+        13,
+        19
+      ],
+      "deliverable": "Native TUI shell, event pump and terminal lifecycle tests."
+    },
+    {
+      "id": 30,
+      "phase": 5,
+      "priority": "P1",
+      "title": "Implement keyboard-first streamed conversations and task views",
+      "why": "Streaming responses and full keyboard navigation are central to the requested professional interface.",
+      "objective": "Provide clear conversation, workspace/model headers and task progress without decorative clutter.",
+      "requirements": [
+        "Display workspace path/branch, model/quantization/device, mode and live task state.",
+        "Support multiline input, submit, scrolling, focus navigation, help and visible keyboard shortcuts.",
+        "Render streamed text incrementally with Unicode/line wrapping and bounded history.",
+        "Preserve draft input and stable scrolling during progress updates; offer understandable empty/error/offline states."
+      ],
+      "acceptance": [
+        "All user actions are reachable without a mouse.",
+        "French/English text, long paths and small terminals remain usable without layout crashes.",
+        "Visible workspace/model/device data comes from the current session rather than illustrative values."
+      ],
+      "tests": [
+        "Snapshot narrow/wide/short terminals, Unicode, long responses, errors and empty sessions.",
+        "Replay keyboard sequences for input, history, focus, scroll and submission.",
+        "Stream large fake responses while navigating and verify bounded retained history and stable selection."
+      ],
+      "deps": [
+        28,
+        29
+      ],
+      "deliverable": "Conversation/task UI and keyboard interaction specification."
+    },
+    {
+      "id": 31,
+      "phase": 5,
+      "priority": "P0",
+      "title": "Implement diff review and explicit TUI permission decisions",
+      "why": "The terminal must expose exactly what a user authorizes before mutation.",
+      "objective": "Show deterministic patch previews and route apply/reject decisions through the shared policy service.",
+      "requirements": [
+        "Display changed file, exact diff, additions/deletions and pending action scope.",
+        "Bind Apply/Reject shortcuts to focused review state, avoiding accidental approvals while typing.",
+        "Render stale approval, conflict, denied action and validation outcomes from application events.",
+        "Never apply on merely opening the view, rerendering it or replaying a persisted event."
+      ],
+      "acceptance": [
+        "Apply executes only the exact current approved proposal; Reject leaves files intact.",
+        "A changed file invalidates the displayed approval and requires a new proposal/review.",
+        "CLI and TUI share identical authorization and mutation semantics."
+      ],
+      "tests": [
+        "Snapshot multi-line, CRLF, Unicode and narrow-terminal diffs.",
+        "Replay approval, rejection, changed-file, repeated-key and focus-switch sequences.",
+        "End-to-end fake-provider tests compare filesystem/Git state before and after Apply/Reject/cancel."
+      ],
+      "deps": [
+        17,
+        24,
+        27,
+        29
+      ],
+      "deliverable": "Diff/permission UI and approval integrity tests."
+    },
+    {
+      "id": 32,
+      "phase": 5,
+      "priority": "P1",
+      "title": "Expose resource telemetry and immediate Stop controls",
+      "why": "Users must be able to stop work and understand the limits of their local machine.",
+      "objective": "Display truthful context/memory/task status while keeping cancellation responsive.",
+      "requirements": [
+        "Show actual context usage versus 4,096-token budget, active model/runtime/device and measured RAM with stated scope.",
+        "Display unknown/unavailable measurements honestly; distinguish weights, process RAM and full task memory.",
+        "Bind Esc/Stop to shared cancellation across inference, approval waits and tool process trees.",
+        "Show cancellation progress and final partial outcome without accepting late output or spawning new work."
+      ],
+      "acceptance": [
+        "Stopping active work meets the documented cancellation target or reports a measured limitation.",
+        "Telemetry labels specify scope and do not reuse conceptual mockup values.",
+        "UI remains responsive when telemetry collection fails or is delayed."
+      ],
+      "tests": [
+        "Test cancellation during startup, generation, approval, indexing, sandboxed command and shutdown.",
+        "Inject delayed/unavailable metrics and confirm no render-thread block.",
+        "Measure keypress-to-cancellation latency with fake and real providers and assert owned-child cleanup."
+      ],
+      "deps": [
+        7,
+        11,
+        16,
+        25,
+        29
+      ],
+      "deliverable": "Resource status view, Stop integration and latency evidence."
+    },
+    {
+      "id": 33,
+      "phase": 6,
+      "priority": "P1",
+      "title": "Create reproducible development tasks and acceptance fixtures",
+      "why": "Task success cannot be measured using model self-reports or mutable ad hoc repositories.",
+      "objective": "Define a small resource-conscious benchmark with independent expected outcomes.",
+      "requirements": [
+        "Create fixed Git repositories/tasks for explanation, locating a function, unique safe replacement, bug repair and test correction.",
+        "Include staged/unstaged/untracked edits, irrelevant files and hostile instruction fixtures.",
+        "Define French/English requests, allowed actions, acceptance checks, baseline tests and time/resource budgets before running models.",
+        "Keep model-training/development fixtures separate from held-out evaluation tasks; record licensing/provenance."
+      ],
+      "acceptance": [
+        "Each task can be reset into an identical initial state without touching user repositories.",
+        "An independent checker decides success, regression or unresolved outcome.",
+        "Fixture preparation works offline after dependencies are prepared and is appropriate to the primary machine target."
+      ],
+      "tests": [
+        "Run checkers against known correct, wrong, partial and no-op solutions.",
+        "Verify repeatable repository trees/status and preservation checks across fixture resets.",
+        "Validate contamination separation and reject missing/inconsistent fixture metadata."
+      ],
+      "deps": [
+        6,
+        20,
+        24,
+        26
+      ],
+      "deliverable": "Versioned task corpus, expected outcomes and reset/check tooling."
+    },
+    {
+      "id": 34,
+      "phase": 6,
+      "priority": "P1",
+      "title": "Implement camlo bench and complete metric reporting",
+      "why": "The MVP must quantify quality, speed and total resource use reproducibly.",
+      "objective": "Run controlled evaluations and emit machine-readable results plus a readable summary.",
+      "requirements": [
+        "Measure task success, test pass, tool-call accuracy, patch success, peak RAM/VRAM where applicable, tokens/s, TTFT, total latency and regressions.",
+        "Define denominators, missing/not-executed results, process-tree memory scope, cold/warm conditions and failure categories.",
+        "Record complete hardware/model/runtime/artifact/template/configuration/permission provenance and random settings.",
+        "Support fake-provider CI runs, real-model opt-in runs and Criterion microbenchmarks for deterministic hot paths."
+      ],
+      "acceptance": [
+        "bench results include failed, timed-out, denied and memory-exhausted attempts.",
+        "Reports distinguish patch applicability from task correctness and cold start from TTFT.",
+        "Re-running the same fixtures produces comparable artifacts with explicit variability."
+      ],
+      "tests": [
+        "Verify metric aggregation on synthetic traces with known counts/timings and missing data.",
+        "Test partial/crashed runs, resume/export, schema versioning and denominator edge cases.",
+        "Compare process-tree telemetry against an independent system measurement on Linux and Windows; document limits."
+      ],
+      "deps": [
+        4,
+        12,
+        19,
+        27,
+        33
+      ],
+      "deliverable": "Benchmark command, result schema, metric definitions and aggregation tests."
+    },
+    {
+      "id": 35,
+      "phase": 6,
+      "priority": "P1",
+      "title": "Publish measured CPU reference results and quality tradeoffs",
+      "why": "The selected small model must earn its reliability and hardware claims through evidence.",
+      "objective": "Establish the v0.1.0 reference baseline on constrained hardware.",
+      "requirements": [
+        "Evaluate Qwen3.5-0.8B Q4_0 with 4,096-token context and fixed harness/tool budgets on an 8 GB CPU-only system.",
+        "Attempt a separately identified exploratory 4 GB profile; report failures and memory pressure rather than claiming universal support.",
+        "Measure French/English tasks, model/harness overhead and repeated cold/warm latency/resource behavior.",
+        "Publish task-level evidence and limitations; compare any optimization on the same workload/configuration and avoid parity claims."
+      ],
+      "acceptance": [
+        "A reproducible report includes real task outcomes and all specified quality/resource metrics.",
+        "At least one documented offline code-repair demonstration completes with approved patch and passing independent checks on the 8 GB CPU target.",
+        "If a target fails, the release gate remains open with the concrete blocker and no substituted fake result."
+      ],
+      "tests": [
+        "Execute the real benchmark corpus with repeated runs and retain raw results/configuration.",
+        "Repeat the documented chat/repair demo with network unavailable after preparation.",
+        "Independently inspect successful/failed task checkers, preexisting edit preservation, peak memory scope and reported regressions."
+      ],
+      "deps": [
+        12,
+        33,
+        34
+      ],
+      "deliverable": "Reference CPU evaluation report, raw artifacts and reproducibility instructions."
+    },
+    {
+      "id": 36,
+      "phase": 6,
+      "priority": "P0",
+      "title": "Complete generative harness and adversarial safety regressions",
+      "why": "A polished happy path cannot establish state, permission or mutation safety.",
+      "objective": "Exercise cross-component invariants under arbitrary action sequences and injected failures.",
+      "requirements": [
+        "Use Proptest for states/events, path arguments, parser inputs, budgets and file replacement preconditions.",
+        "Cover fake-provider malformed output, malicious repository instructions, stale/replayed approvals and duplicate action delivery.",
+        "Inject provider/storage/tool failures, cancellation races, interrupted writes and process-tree escapes.",
+        "Assert no denied mutation/execution, no lost user edits, bounded retries and honest terminal states across CLI and TUI services."
+      ],
+      "acceptance": [
+        "Safety invariants hold for deterministic seeds on both supported platforms.",
+        "Failing generated cases produce minimized reproducible regression fixtures.",
+        "The suite needs neither real weights nor internet and is included in ordinary CI where platform support permits."
+      ],
+      "tests": [
+        "Run property/integration suites under fixed CI seeds and additional scheduled randomized seeds.",
+        "Replay failures at every active state, especially approval and patch commit boundaries.",
+        "Run real OS sandbox escape regressions separately from mocked policy tests and report unsupported mechanisms explicitly."
+      ],
+      "deps": [
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        24,
+        25,
+        26,
+        27
+      ],
+      "deliverable": "Cross-component property tests, fault injection and retained regression corpus."
+    },
+    {
+      "id": 37,
+      "phase": 7,
+      "priority": "P0",
+      "title": "Verify complete CLI/TUI journeys offline on Linux and Windows",
+      "why": "The MVP is incomplete until the normal product entry points work on both promised platforms.",
+      "objective": "Prove the packaged application satisfies every command and primary user journey.",
+      "requirements": [
+        "Test camlo, doctor, models list/pull, chat, code, run and bench using clean temporary workspaces.",
+        "Cover no-account/no-paid-API CPU usage after explicit model/runtime/dependency preparation.",
+        "Exercise approve/reject, stale patches, preexisting changes, cancellation and unavailable dependencies.",
+        "Separate deterministic fake-provider smoke tests from prepared real-model offline acceptance; record platform-specific blockers."
+      ],
+      "acceptance": [
+        "Every documented command is verified through its actual binary entry point.",
+        "Default TUI, read-only chat and an approved repair/validation scenario work on Linux and Windows.",
+        "No test requires remote inference; unsupported safety capabilities block affected actions rather than weakening policy."
+      ],
+      "tests": [
+        "Run packaged-binary CLI matrix and pseudo-terminal TUI journeys on both platforms.",
+        "Run prepared real-provider smoke/repair with network blocked and no GPU enabled.",
+        "Inspect exit codes, filesystem/Git preservation, process cleanup and report/schema consistency after each scenario."
+      ],
+      "deps": [
+        4,
+        7,
+        8,
+        12,
+        23,
+        27,
+        28,
+        30,
+        31,
+        32,
+        34,
+        36
+      ],
+      "deliverable": "Cross-platform end-to-end acceptance matrix with CI/manual evidence."
+    },
+    {
+      "id": 38,
+      "phase": 7,
+      "priority": "P1",
+      "title": "Package reproducible Linux and Windows release artifacts",
+      "why": "Community users need installable binaries without compiling the project or receiving unreviewed weights.",
+      "objective": "Build and distribute traceable v0.1.0 binaries and checksums.",
+      "requirements": [
+        "Build documented CPU-supported Linux and Windows targets from Cargo.lock with pinned build tooling.",
+        "Define runtime acquisition/version compatibility; keep model weights external and preserve license notices.",
+        "Produce artifact checksums, dependency/license inventory and build provenance with least-privilege release workflows.",
+        "Test install/uninstall/upgrade behavior, paths with spaces and preservation of user config/models/sessions."
+      ],
+      "acceptance": [
+        "Each supported platform has a downloadable archive with binary, notices, version metadata and checksum.",
+        "A clean prepared machine can install and run doctor from the package.",
+        "Release workflow does not publish unverified artifacts or leak credentials."
+      ],
+      "tests": [
+        "Build twice under documented conditions and compare/describe reproducibility limits.",
+        "Verify archive content, checksums, executable permissions and version reporting.",
+        "Install and smoke-test each archive on a clean supported environment; test upgrade without deleting user data."
+      ],
+      "deps": [
+        5,
+        7,
+        10,
+        37
+      ],
+      "deliverable": "Release workflows, binary archives, provenance and install verification."
+    },
+    {
+      "id": 39,
+      "phase": 7,
+      "priority": "P2",
+      "title": "Finish English/French onboarding and contributor documentation",
+      "why": "The accessibility goal includes clear setup and an honest account of hardware limitations.",
+      "objective": "Let developers install, prepare offline use and complete the first safe Code workflow.",
+      "requirements": [
+        "Document Linux/Windows setup, model/runtime verification, CPU expectations, offline dependency preparation and all commands.",
+        "Provide French and English quickstarts with matching tested examples and keyboard shortcuts.",
+        "Explain permissions, sandbox differences, context/resource budgets, cancellation, session retention and troubleshooting.",
+        "Publish contribution/testing instructions, ADR workflow and benchmark reproduction; clearly distinguish planned work from shipped behavior."
+      ],
+      "acceptance": [
+        "A new contributor can follow each quickstart through doctor, chat and reviewed repair.",
+        "Links, command flags, UI shortcuts and file paths match the released binary.",
+        "No document describes model file size as total RAM or claims unmeasured agent reliability."
+      ],
+      "tests": [
+        "Run every command example against a release candidate in clean environments.",
+        "Review French/English parity and keyboard navigation using real TUI journeys.",
+        "Check relative/external links, installation paths and offline instructions; retain onboarding feedback."
+      ],
+      "deps": [
+        6,
+        30,
+        31,
+        32,
+        35,
+        37,
+        38
+      ],
+      "deliverable": "Bilingual quickstarts, complete command reference and contributor/evaluation guides."
+    },
+    {
+      "id": 40,
+      "phase": 7,
+      "priority": "P0",
+      "title": "Close the v0.1.0 release gate with licenses and evidence",
+      "why": "A release must not be declared complete while functionality, safety or verification remains unresolved.",
+      "objective": "Produce a reviewable release checklist and publish only after all mandatory tickets pass.",
+      "requirements": [
+        "Resolve all 39 preceding tickets, including P2 release polish, or explicitly revise scope before tagging.",
+        "Obtain the maintainer's project-code license decision, add LICENSE and required dependency/model notices without assuming the model license licenses CAMLO.",
+        "Verify version 0.1.0 consistency, security/dependency checks, regression results, platform support and real-model benchmark evidence.",
+        "Prepare changelog/release notes with limitations, artifact links and community feedback instructions; do not tag/publish automatically without the release authorization then in force."
+      ],
+      "acceptance": [
+        "The delivery tracker links evidence for every requested capability and necessary test.",
+        "No P0 blocker, unreviewed security exception, missing license or failing mandatory acceptance remains.",
+        "The release candidate has verified binaries, checksums, docs and a truthful supported-feature/platform matrix."
+      ],
+      "tests": [
+        "Audit CI and end-to-end runs for the exact release commit and compare packaged --version output.",
+        "Re-run only required final checks after final edits; verify artifact/source/lockfile correspondence.",
+        "Independently review offline demonstration, measured CPU results, notices and unresolved issues before recording the release decision."
+      ],
+      "deps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "deliverable": "Completed release acceptance checklist and evidence-backed release decision."
+    }
+  ]
+}
