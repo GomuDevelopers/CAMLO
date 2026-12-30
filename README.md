@@ -99,6 +99,10 @@ Our first research objective is to demonstrate useful development task completio
 
 ## Contributing
 
+Changes to `main` follow the [owner review and CI policy](docs/branch-protection.md):
+review by @rustnew, Linux and Windows checks, and resolved review conversations.
+The guide distinguishes the committed configuration from its activation in GitHub.
+
 Contributions are welcome, whether you write code, test models, improve documentation, or share feedback from your development environment.
 
 Useful ways to contribute include:
