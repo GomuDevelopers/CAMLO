@@ -5,7 +5,7 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-# Keep in sync with rust-toolchain.toml.
+# Keep in sync with rust-toolchain.toml. See docs/development.md.
 rust-version = "1.90"
 repository = "https://github.com/GomuDevelopers/CAMLO"
 publish = false
