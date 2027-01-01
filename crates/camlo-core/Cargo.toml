@@ -1,0 +1,11 @@
+[package]
+name = "camlo-core"
+description = "Shared domain types, errors and component interfaces for CAMLO"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+camlo-protocol.workspace = true
