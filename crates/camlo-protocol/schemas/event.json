@@ -1,0 +1,648 @@
+{
+  "$defs": {
+    "Action": {
+      "description": "An operation the model can request.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Read a range of lines from a text file.",
+          "properties": {
+            "lines": {
+              "$ref": "#/$defs/LineRange"
+            },
+            "path": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "read_file",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "lines"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Replace the only occurrence of `old_text` in a file with `new_text`.",
+          "properties": {
+            "new_text": {
+              "maxLength": 16384,
+              "minLength": 0,
+              "type": "string"
+            },
+            "old_text": {
+              "maxLength": 16384,
+              "minLength": 1,
+              "type": "string"
+            },
+            "path": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "replace_text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "old_text",
+            "new_text"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ActionRequest": {
+      "additionalProperties": false,
+      "description": "An action accepted by the harness and given an identifier.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "action_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_id",
+        "action"
+      ],
+      "type": "object"
+    },
+    "BudgetDimension": {
+      "description": "The limit that stopped a task.",
+      "enum": [
+        "context_tokens",
+        "output_tokens",
+        "inference_calls",
+        "tool_calls",
+        "retries",
+        "wall_time",
+        "tool_output"
+      ],
+      "type": "string"
+    },
+    "Event": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "task_started",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A fragment of model text, to display while it is generated.",
+          "properties": {
+            "text": {
+              "maxLength": 65536,
+              "minLength": 0,
+              "type": "string"
+            },
+            "type": {
+              "const": "text_delta",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/ActionRequest"
+            },
+            "type": {
+              "const": "approval_requested",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "request"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/ActionRequest"
+            },
+            "type": {
+              "const": "action_started",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "request"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "result": {
+              "$ref": "#/$defs/ToolResult"
+            },
+            "type": {
+              "const": "action_finished",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "result"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "report": {
+              "$ref": "#/$defs/ValidationReport"
+            },
+            "type": {
+              "const": "validation_finished",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "report"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "outcome": {
+              "$ref": "#/$defs/TaskOutcome"
+            },
+            "type": {
+              "const": "task_finished",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "outcome"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "LineRange": {
+      "additionalProperties": false,
+      "description": "An inclusive range of line numbers, starting at 1.",
+      "properties": {
+        "end": {
+          "description": "Last line, included. It must not be lower than `start`.",
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "start": {
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "TaskOutcome": {
+      "description": "The final state of a task.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "A question was answered without changing the workspace.",
+          "properties": {
+            "text": {
+              "maxLength": 65536,
+              "minLength": 0,
+              "type": "string"
+            },
+            "type": {
+              "const": "answered",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The harness accepted the work, based on the listed validation reports.",
+          "properties": {
+            "summary": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "completed",
+              "type": "string"
+            },
+            "validations": {
+              "items": {
+                "$ref": "#/$defs/ValidationReport"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "type",
+            "summary",
+            "validations"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "failed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "cancelled",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "dimension": {
+              "$ref": "#/$defs/BudgetDimension"
+            },
+            "type": {
+              "const": "budget_exhausted",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "dimension"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ToolErrorCode": {
+      "description": "Why a tool failed.",
+      "enum": [
+        "not_found",
+        "not_text",
+        "lines_out_of_range",
+        "text_not_found",
+        "text_not_unique",
+        "file_changed",
+        "timed_out",
+        "io"
+      ],
+      "type": "string"
+    },
+    "ToolOutcome": {
+      "description": "How an action ended.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "output": {
+              "$ref": "#/$defs/ToolOutput"
+            },
+            "type": {
+              "const": "succeeded",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "output"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/ToolErrorCode"
+            },
+            "message": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "failed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "code",
+            "message"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The action was refused by policy or by the user and did not run.",
+          "properties": {
+            "reason": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "denied",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The action was stopped before it ended.",
+          "properties": {
+            "type": {
+              "const": "cancelled",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ToolOutput": {
+      "description": "What a successful action returned.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "maxLength": 65536,
+              "minLength": 0,
+              "type": "string"
+            },
+            "lines": {
+              "$ref": "#/$defs/LineRange",
+              "description": "Lines present in `content`, which may be fewer than requested."
+            },
+            "path": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "truncated": {
+              "description": "Whether requested lines were left out because of a size limit.",
+              "type": "boolean"
+            },
+            "type": {
+              "const": "file_read",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "lines",
+            "content",
+            "truncated"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "text_replaced",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ToolResult": {
+      "additionalProperties": false,
+      "description": "The result of one requested action.",
+      "properties": {
+        "action_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/ToolOutcome"
+        }
+      },
+      "required": [
+        "action_id",
+        "outcome"
+      ],
+      "type": "object"
+    },
+    "ValidationOutcome": {
+      "description": "How a validation check ended. Only `Passed` is evidence of success.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "passed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The check ran to its end and reported a failure.",
+          "properties": {
+            "diagnostics": {
+              "maxLength": 65536,
+              "minLength": 0,
+              "type": "string"
+            },
+            "exit_code": {
+              "format": "int32",
+              "type": "integer"
+            },
+            "type": {
+              "const": "failed",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "exit_code",
+            "diagnostics"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The check was deliberately not run.",
+          "properties": {
+            "reason": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "skipped",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The check could not start or did not run to its end.",
+          "properties": {
+            "reason": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "incomplete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "reason"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ValidationReport": {
+      "additionalProperties": false,
+      "description": "The result of one validation check, such as a build or a test suite.",
+      "properties": {
+        "check": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/ValidationOutcome"
+        }
+      },
+      "required": [
+        "check",
+        "outcome"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A notification from the harness to frontends and the journal.",
+  "properties": {
+    "event": {
+      "$ref": "#/$defs/Event"
+    },
+    "protocol_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "sequence": {
+      "description": "Position of the event within its task.",
+      "format": "uint64",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "session_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "session_id",
+    "task_id",
+    "sequence",
+    "event"
+  ],
+  "title": "EventEnvelope",
+  "type": "object"
+}

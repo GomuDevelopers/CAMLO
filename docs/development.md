@@ -1,7 +1,8 @@
 # Development Guide
 
-The Rust workspace currently contains crate boundaries and a minimal `camlo`
-binary. No agent command is implemented yet.
+The Rust workspace currently contains crate boundaries, the
+[message protocol](protocol.md) and a minimal `camlo` binary. No agent command is
+implemented yet.
 
 ## Toolchain
 

@@ -1,0 +1,287 @@
+[
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 0,
+    "event": {
+      "type": "task_started"
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 1,
+    "event": {
+      "type": "text_delta",
+      "text": "Je lis "
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 2,
+    "event": {
+      "type": "action_started",
+      "request": {
+        "action_id": "action-1",
+        "action": {
+          "type": "read_file",
+          "path": "src/main.rs",
+          "lines": {
+            "start": 1,
+            "end": 40
+          }
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 3,
+    "event": {
+      "type": "action_finished",
+      "result": {
+        "action_id": "action-1",
+        "outcome": {
+          "type": "succeeded",
+          "output": {
+            "type": "file_read",
+            "path": "src/main.rs",
+            "lines": {
+              "start": 1,
+              "end": 2
+            },
+            "content": "let total = 0;\nprintln!(\"{total}\");\n",
+            "truncated": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 4,
+    "event": {
+      "type": "approval_requested",
+      "request": {
+        "action_id": "action-2",
+        "action": {
+          "type": "replace_text",
+          "path": "src/main.rs",
+          "old_text": "let total = 0;",
+          "new_text": "let total = 1;"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 5,
+    "event": {
+      "type": "action_finished",
+      "result": {
+        "action_id": "action-2",
+        "outcome": {
+          "type": "succeeded",
+          "output": {
+            "type": "text_replaced",
+            "path": "src/main.rs"
+          }
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 6,
+    "event": {
+      "type": "action_finished",
+      "result": {
+        "action_id": "action-3",
+        "outcome": {
+          "type": "failed",
+          "code": "text_not_unique",
+          "message": "old_text occurs 2 times"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 7,
+    "event": {
+      "type": "action_finished",
+      "result": {
+        "action_id": "action-4",
+        "outcome": {
+          "type": "denied",
+          "reason": "Rejected by the user"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 8,
+    "event": {
+      "type": "action_finished",
+      "result": {
+        "action_id": "action-5",
+        "outcome": {
+          "type": "cancelled"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 9,
+    "event": {
+      "type": "validation_finished",
+      "report": {
+        "check": "cargo test",
+        "outcome": {
+          "type": "passed"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 10,
+    "event": {
+      "type": "validation_finished",
+      "report": {
+        "check": "cargo clippy",
+        "outcome": {
+          "type": "failed",
+          "exit_code": 101,
+          "diagnostics": "error: unused variable: `x`"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 11,
+    "event": {
+      "type": "validation_finished",
+      "report": {
+        "check": "cargo fmt",
+        "outcome": {
+          "type": "skipped",
+          "reason": "Disabled in the configuration"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 12,
+    "event": {
+      "type": "validation_finished",
+      "report": {
+        "check": "cargo build",
+        "outcome": {
+          "type": "incomplete",
+          "reason": "Timed out after 60 seconds"
+        }
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 13,
+    "event": {
+      "type": "task_finished",
+      "outcome": {
+        "type": "completed",
+        "summary": "Corrected the initial value of total.",
+        "validations": [
+          {
+            "check": "cargo test",
+            "outcome": {
+              "type": "passed"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 14,
+    "event": {
+      "type": "task_finished",
+      "outcome": {
+        "type": "answered",
+        "text": "Cette fonction calcule le total."
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 15,
+    "event": {
+      "type": "task_finished",
+      "outcome": {
+        "type": "failed",
+        "reason": "The tests still fail after the last attempt"
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 16,
+    "event": {
+      "type": "task_finished",
+      "outcome": {
+        "type": "cancelled"
+      }
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "sequence": 17,
+    "event": {
+      "type": "task_finished",
+      "outcome": {
+        "type": "budget_exhausted",
+        "dimension": "wall_time"
+      }
+    }
+  }
+]

@@ -1,0 +1,168 @@
+{
+  "$defs": {
+    "Action": {
+      "description": "An operation the model can request.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Read a range of lines from a text file.",
+          "properties": {
+            "lines": {
+              "$ref": "#/$defs/LineRange"
+            },
+            "path": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "read_file",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "lines"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Replace the only occurrence of `old_text` in a file with `new_text`.",
+          "properties": {
+            "new_text": {
+              "maxLength": 16384,
+              "minLength": 0,
+              "type": "string"
+            },
+            "old_text": {
+              "maxLength": 16384,
+              "minLength": 1,
+              "type": "string"
+            },
+            "path": {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "replace_text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "path",
+            "old_text",
+            "new_text"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "LineRange": {
+      "additionalProperties": false,
+      "description": "An inclusive range of line numbers, starting at 1.",
+      "properties": {
+        "end": {
+          "description": "Last line, included. It must not be lower than `start`.",
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "start": {
+          "format": "uint32",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
+    "ModelOutput": {
+      "description": "The decision returned by the model for one inference call.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Request one action.",
+          "properties": {
+            "action": {
+              "$ref": "#/$defs/Action"
+            },
+            "type": {
+              "const": "action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "action"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Answer the user without changing anything.",
+          "properties": {
+            "text": {
+              "maxLength": 65536,
+              "minLength": 0,
+              "type": "string"
+            },
+            "type": {
+              "const": "answer",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Claim that the requested work is done. This is not evidence of success.",
+          "properties": {
+            "summary": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "complete",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "summary"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The structured output of one model call.",
+  "properties": {
+    "output": {
+      "$ref": "#/$defs/ModelOutput"
+    },
+    "protocol_version": {
+      "const": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "output"
+  ],
+  "title": "ModelMessage",
+  "type": "object"
+}
