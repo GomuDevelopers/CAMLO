@@ -3,6 +3,22 @@
 version = 4
 
 [[package]]
+name = "camlo-cli"
+version = "0.1.0"
+dependencies = [
+ "camlo-context",
+ "camlo-core",
+ "camlo-harness",
+ "camlo-inference",
+ "camlo-policy",
+ "camlo-protocol",
+ "camlo-storage",
+ "camlo-tools",
+ "camlo-tui",
+ "camlo-workspace",
+]
+
+[[package]]
 name = "camlo-context"
 version = "0.1.0"
 dependencies = [
