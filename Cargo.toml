@@ -1,0 +1,29 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# Keep in sync with rust-toolchain.toml. See docs/development.md.
+rust-version = "1.90"
+repository = "https://github.com/GomuDevelopers/CAMLO"
+publish = false
+
+# Every dependency version is declared here and inherited by the crates.
+[workspace.dependencies]
+camlo-context = { path = "crates/camlo-context", version = "0.1.0" }
+camlo-core = { path = "crates/camlo-core", version = "0.1.0" }
+camlo-harness = { path = "crates/camlo-harness", version = "0.1.0" }
+camlo-inference = { path = "crates/camlo-inference", version = "0.1.0" }
+camlo-policy = { path = "crates/camlo-policy", version = "0.1.0" }
+camlo-protocol = { path = "crates/camlo-protocol", version = "0.1.0" }
+camlo-storage = { path = "crates/camlo-storage", version = "0.1.0" }
+camlo-tools = { path = "crates/camlo-tools", version = "0.1.0" }
+camlo-tui = { path = "crates/camlo-tui", version = "0.1.0" }
+camlo-workspace = { path = "crates/camlo-workspace", version = "0.1.0" }
+proptest = { version = "1.7", default-features = false, features = ["std"] }
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

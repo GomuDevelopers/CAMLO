@@ -1,0 +1,30 @@
+[
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "command": {
+      "type": "start_task",
+      "mode": "code",
+      "request": "Corrige le test qui échoue dans src/main.rs"
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "command": {
+      "type": "decide_approval",
+      "action_id": "action-2",
+      "decision": "approve"
+    }
+  },
+  {
+    "protocol_version": 1,
+    "session_id": "session-1",
+    "task_id": "task-1",
+    "command": {
+      "type": "cancel_task"
+    }
+  }
+]

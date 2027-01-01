@@ -1,0 +1,116 @@
+{
+  "$defs": {
+    "ApprovalDecision": {
+      "enum": [
+        "approve",
+        "reject"
+      ],
+      "type": "string"
+    },
+    "Command": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "$ref": "#/$defs/TaskMode"
+            },
+            "request": {
+              "maxLength": 65536,
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": {
+              "const": "start_task",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "mode",
+            "request"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Answer an [`Event::ApprovalRequested`].",
+          "properties": {
+            "action_id": {
+              "pattern": "^[A-Za-z0-9_-]{1,64}$",
+              "type": "string"
+            },
+            "decision": {
+              "$ref": "#/$defs/ApprovalDecision"
+            },
+            "type": {
+              "const": "decide_approval",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "action_id",
+            "decision"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "cancel_task",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TaskMode": {
+      "oneOf": [
+        {
+          "const": "chat",
+          "description": "Answer questions.",
+          "type": "string"
+        },
+        {
+          "const": "code",
+          "description": "Work on the code of the workspace.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A request from a frontend to the harness.",
+  "properties": {
+    "command": {
+      "$ref": "#/$defs/Command"
+    },
+    "protocol_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "session_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "type": "string"
+    },
+    "task_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "session_id",
+    "task_id",
+    "command"
+  ],
+  "title": "CommandEnvelope",
+  "type": "object"
+}

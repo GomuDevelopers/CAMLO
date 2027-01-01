@@ -31,9 +31,8 @@ permissions and no secrets; it does not use `pull_request_target` to execute
 contributor code.
 
 Both operating systems check documentation, generated backlog consistency and
-Python automation tests. The Rust workspace is not implemented yet. Once a root
-`Cargo.toml` exists, the same jobs also require Rustfmt, Clippy without warnings
-and locked Cargo workspace tests. Current checks do not claim to test an agent
+Python automation tests. The same jobs also require Rustfmt, Clippy without
+warnings and locked Cargo workspace tests. Current checks do not claim to test an agent
 that has not yet been built.
 
 First-time external contributors may need a maintainer to approve running their

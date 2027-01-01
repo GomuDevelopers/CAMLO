@@ -1,0 +1,12 @@
+[package]
+name = "camlo-storage"
+description = "Session and index persistence for CAMLO"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+camlo-core.workspace = true
+camlo-protocol.workspace = true
