@@ -228,7 +228,7 @@ A mandatory vector database is deferred. First measure how far syntax analysis, 
 
 ## 8. Repository organization
 
-The intended implementation is a Cargo workspace. This tree is a proposed layout, not a claim that these crates already exist.
+The implementation is a Cargo workspace. The [development guide](development.md#crates-and-dependency-direction) lists the current crates and their dependency rules. The tree and table below are the original proposal; some crate names differ.
 
 ```text
 CAMLO/
